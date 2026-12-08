@@ -295,6 +295,15 @@ export default function LiveBar() {
     setShowSearch(false);
   }
 
+  function handleSeek(e) {
+    if (musicOfflineMode || !audioRef.current || !duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const nextTime = ratio * duration;
+    audioRef.current.currentTime = nextTime;
+    setCurrentTime(nextTime);
+  }
+
   const progressPct =
     duration > 0 ? Math.min(100, Math.round((currentTime / duration) * 100)) : 0;
 
@@ -485,7 +494,28 @@ export default function LiveBar() {
             )}
 
             <div className="live-music-footer">
-              <div className="live-progress-track">
+              <div
+                className="live-progress-track"
+                role="slider"
+                aria-label="Progres lagu"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(duration)}
+                aria-valuenow={Math.round(currentTime)}
+                tabIndex={0}
+                onClick={handleSeek}
+                onKeyDown={(e) => {
+                  if (musicOfflineMode || !audioRef.current) return;
+                  if (e.key === 'ArrowRight') {
+                    const next = Math.min(duration, currentTime + 5);
+                    audioRef.current.currentTime = next;
+                    setCurrentTime(next);
+                  } else if (e.key === 'ArrowLeft') {
+                    const next = Math.max(0, currentTime - 5);
+                    audioRef.current.currentTime = next;
+                    setCurrentTime(next);
+                  }
+                }}
+              >
                 <div
                   className="live-progress-fill"
                   style={{

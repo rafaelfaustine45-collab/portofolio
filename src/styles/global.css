@@ -425,8 +425,9 @@ ul {
 
 .hero-eyebrow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   padding: 5px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -437,6 +438,10 @@ ul {
   color: var(--accent);
   letter-spacing: 0.04em;
   margin-bottom: 20px;
+}
+
+.hero-eyebrow span {
+  white-space: nowrap;
 }
 
 .hero-title {
@@ -876,10 +881,11 @@ ul {
 
 .live-progress-track {
   flex: 1;
-  height: 4px;
+  height: 6px;
   background: var(--bg-alt);
   border-radius: 2px;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .live-progress-fill {
@@ -2125,6 +2131,42 @@ ul {
   word-break: break-word;
 }
 
+.contact-detail-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-copy-email {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-copy-email:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btn-copy-email.copied {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
 .contact-detail-item a:hover {
   color: var(--accent);
   text-decoration: underline;
@@ -2574,5 +2616,28 @@ ul {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+}
+
+@media print {
+  .site-header,
+  .nav-scrim,
+  .live-bar-section,
+  .marquee-section,
+  .wa-float,
+  .btn-shuffle-quote,
+  .btn-copy-email,
+  .projects-filter-bar,
+  .project-actions {
+    display: none !important;
+  }
+
+  .hero {
+    padding-top: 24px;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

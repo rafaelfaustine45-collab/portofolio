@@ -15,15 +15,29 @@ export default function Contact() {
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [fading, setFading] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState(QUOTES[0].avatar);
+  const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
   const currentQuote = QUOTES[quoteIdx];
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  }
 
   function handleNextQuote() {
     if (fading) return;
@@ -83,9 +97,19 @@ export default function Contact() {
                 <div className="contact-detail-icon" aria-hidden="true">
                   <MailIcon />
                 </div>
-                <div>
+                <div className="contact-detail-body">
                   <h4>Email</h4>
-                  <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+                  <div className="contact-email-row">
+                    <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+                    <button
+                      type="button"
+                      className={`btn-copy-email${copied ? ' copied' : ''}`}
+                      onClick={handleCopyEmail}
+                      aria-label="Salin alamat email"
+                    >
+                      {copied ? 'Tersalin ✓' : 'Salin'}
+                    </button>
+                  </div>
                 </div>
               </div>
 

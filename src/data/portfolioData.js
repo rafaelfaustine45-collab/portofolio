@@ -85,7 +85,7 @@ export const DOSSIER_ROWS = [
 ];
 
 export const STATS = [
-  { target: 6, suffix: '+', label: 'Real-World Projects' },
+  { target: 7, suffix: '+', label: 'Real-World Projects' },
   { target: 500, suffix: '+', label: 'Hours of Coding' },
   { target: 100, suffix: '%', label: 'Passion & Dedication' },
   { target: 2026, suffix: '', label: 'Target Milestone' },
@@ -205,6 +205,18 @@ export const SOFTWARE_TOOLS = [
     icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg',
   },
   {
+    name: 'Tailwind CSS',
+    sub: 'Utility CSS',
+    title: 'Tailwind CSS Framework',
+    iconKey: 'tailwind',
+  },
+  {
+    name: 'Bootstrap',
+    sub: 'UI Framework',
+    title: 'Bootstrap 5 Framework',
+    iconKey: 'bootstrap',
+  },
+  {
     name: 'JavaScript',
     sub: 'Frontend Logic',
     title: 'JavaScript Modern (ES6+)',
@@ -229,6 +241,12 @@ export const SOFTWARE_TOOLS = [
     icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg',
   },
   {
+    name: 'Laravel',
+    sub: 'PHP Framework',
+    title: 'Laravel PHP Framework',
+    iconKey: 'laravel',
+  },
+  {
     name: 'Python',
     sub: 'Logic & AI',
     title: 'Python & AI Exploration',
@@ -245,6 +263,12 @@ export const SOFTWARE_TOOLS = [
     sub: 'BaaS & Database',
     title: 'Supabase Database & Auth',
     iconKey: 'supabase',
+  },
+  {
+    name: 'Google Cloud',
+    sub: 'Cloud & OAuth',
+    title: 'Google Cloud Console & APIs',
+    iconKey: 'gcp',
   },
   {
     name: 'Vercel',
@@ -270,7 +294,10 @@ export const TOOL_TAGS = [
   'VS Code',
   'Git & GitHub',
   'React & Next.js',
-  'Supabase',
+  'Laravel & CodeIgniter',
+  'Tailwind & Bootstrap',
+  'Supabase & MySQL',
+  'Google Cloud Console',
   'Figma UI/UX',
   'XAMPP / Laragon',
   'Chrome DevTools',
@@ -289,7 +316,8 @@ export const CODING_SKILLS = [
 ];
 
 export const PROJECT_FILTERS = [
-  { key: 'all', label: 'Semua Proyek (6)' },
+  { key: 'all', label: 'Semua Proyek (7)' },
+  { key: 'ai', label: 'AI & EdTech' },
   { key: 'nextjs', label: 'React & Next.js' },
   { key: 'laravel', label: 'Laravel' },
   { key: 'php', label: 'Native PHP' },
@@ -299,8 +327,37 @@ export const PROJECT_FILTERS = [
 
 export const PROJECTS = [
   {
-    id: 'smartmoney',
+    id: 'studybuddy',
     index: 'PRJ — 01',
+    badge: 'Next.js · Supabase · GCP',
+    categories: ['nextjs', 'react', 'ai'],
+    image: 'project-studybuddy.jpg',
+    fallbackImage: 'project-studybuddy.jpg',
+    imgPosition: 'center',
+    imgFit: 'contain',
+    imgBg: 'linear-gradient(135deg, #F3EFFA 0%, #F3F8EB 100%)',
+    alt: 'StudyBuddy AI — AI-Powered Active-Learning Platform',
+    categoryLabel: 'AI Active-Learning & EdTech',
+    title: 'StudyBuddy AI — Asisten Belajar AI SMP & SMA',
+    shortDesc:
+      'StudyBuddy AI is an AI-powered active-learning web platform built for Indonesian junior and senior high school students. It transforms raw notes, photos, or PDFs into highlighted summaries, 5-question quizzes with instant explanations, 3D flashcards, and interactive tutoring—alongside an integrated AI Code Lab (HTML/CSS/JS, JavaScript, and Python) and gamified Pomodoro study tools, all accessible for free without requiring login.',
+    pills: [
+      { label: 'React', highlight: true },
+      { label: 'Next.js', highlight: true },
+      { label: 'Supabase', highlight: true },
+      { label: 'Google Cloud Console', highlight: true },
+      { label: 'AI Code Lab', highlight: false },
+    ],
+    modalTitle: 'StudyBuddy AI — AI-Powered Active-Learning Platform',
+    modalDesc:
+      'StudyBuddy AI is an AI-powered active-learning web platform built for Indonesian junior and senior high school students. It transforms raw notes, photos, or PDFs into highlighted summaries, 5-question quizzes with instant explanations, 3D flashcards, and interactive tutoring—alongside an integrated AI Code Lab (HTML/CSS/JS, JavaScript, and Python) and gamified Pomodoro study tools, all accessible for free without requiring login.',
+    modalTech: 'React, Next.js, Supabase, Google Cloud Console',
+    modalRole: 'Full-Stack Web & AI Developer',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/studybuddy',
+  },
+  {
+    id: 'smartmoney',
+    index: 'PRJ — 02',
     badge: 'Next.js · Supabase · Vercel',
     categories: ['nextjs', 'react'],
     image: 'project-smartmoney.jpg',
@@ -326,11 +383,11 @@ export const PROJECTS = [
     modalTech: 'React, Next.js, Supabase (Database & Auth), Vercel, Ekspor Excel & PDF',
     modalRole: 'Full-Stack Web Developer',
     liveUrl: 'https://smartmoney-five.vercel.app/login?next=%2F',
-    githubUrl: 'https://github.com/rafaelfaustine45-collab',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/smartmoney',
   },
   {
     id: 'dapurrasa',
-    index: 'PRJ — 02',
+    index: 'PRJ — 03',
     badge: 'Laravel · MySQL',
     categories: ['laravel'],
     image: 'project-dapurrasa.jpg',
@@ -355,11 +412,11 @@ export const PROJECTS = [
       'Aplikasi web kuliner berbasis framework PHP (Laravel) dan database MySQL untuk mempromosikan serta menjual hidangan rumahan dan katering. Dilengkapi katalog menu makanan interaktif, halaman promo & tips, artikel serta ulasan pelanggan (review), galeri hidangan, autentikasi akun pengguna, dan pemesanan langsung via WhatsApp.',
     modalTech: 'PHP, Laravel Framework, MySQL Database, JavaScript',
     modalRole: 'Full-Stack Web Developer',
-    githubUrl: 'https://github.com/rafaelfaustine45-collab',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/dapurrasa',
   },
   {
     id: 'youthkra',
-    index: 'PRJ — 03',
+    index: 'PRJ — 04',
     badge: 'Community Platform',
     categories: ['php', 'tailwind'],
     image: 'project-youthkra.png',
@@ -386,11 +443,11 @@ export const PROJECTS = [
       'Platform ruang pemuda Karanganyar yang menghadirkan pengalaman modern dark theme. Dilengkapi sistem personal space untuk memantau progres belajar mandiri, manajemen e-sertifikat, galeri karya pemuda, portal pendaftaran event, dan jejaring direktori komunitas lokal.',
     modalTech: 'Native PHP, Tailwind CSS, JavaScript Modern, MySQL',
     modalRole: 'Full-Stack Developer & UI/UX Designer',
-    githubUrl: 'https://github.com/rafaelfaustine45-collab',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/youthkra',
   },
   {
     id: 'karangtaruna',
-    index: 'PRJ — 04',
+    index: 'PRJ — 05',
     badge: 'Organization System',
     categories: ['php'],
     image: 'project-karangtaruna.png',
@@ -416,11 +473,11 @@ export const PROJECTS = [
       'Aplikasi manajemen kas internal dan transparansi keuangan Karang Taruna Melati Putih RT 05 / RW 02. Memiliki modul pencatatan kas masuk/keluar, tracking buku iuran wajib bulanan pemuda/warga, generator rekapitulasi laporan pertanggungjawaban (LPJ), fitur ekspor Excel/cetak, serta monitoring agenda rapat dan kegiatan pemuda.',
     modalTech: 'Native PHP, CSS3 Modern, JavaScript, MySQL, Ekspor LPJ',
     modalRole: 'Full-Stack Web Developer',
-    githubUrl: 'https://github.com/rafaelfaustine45-collab',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/ktproject',
   },
   {
     id: 'ppdb',
-    index: 'PRJ — 05',
+    index: 'PRJ — 06',
     badge: 'School Admission System',
     categories: ['php'],
     image: 'project-ppdb.png',
@@ -446,11 +503,11 @@ export const PROJECTS = [
       'Website institusi pendidikan sekaligus sistem Penerimaan Peserta Didik Baru (PPDB / SPMB Online). Memfasilitasi pendaftaran calon peserta didik secara digital, pengecekan status verifikasi seleksi secara mandiri, katalog jurusan keahlian vokasi, profil fasilitas, dan informasi Bursa Kerja Khusus (BKK).',
     modalTech: 'Native PHP, HTML5, CSS3, JavaScript, Bootstrap 5, MySQL',
     modalRole: 'Full-Stack Web Developer',
-    githubUrl: 'https://github.com/rafaelfaustine45-collab',
+    githubUrl: 'https://github.com/rafaelfaustine45-collab/PPDB-SMK-BHINA-KARYA',
   },
   {
     id: 'kasbuku',
-    index: 'PRJ — 06',
+    index: 'PRJ — 07',
     badge: 'Cash Flow & Multi-User',
     categories: ['ci'],
     image: 'project-kasbuku.png',

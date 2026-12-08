@@ -11,9 +11,10 @@ export default function Navbar({ lockedByModal }) {
     function handleScroll() {
       setScrolled(window.scrollY > 24);
       const scrollPos = window.scrollY + 130;
-      let current = NAV_LINKS[0]?.href.slice(1) || 'home';
-      for (const item of NAV_LINKS) {
-        const el = document.querySelector(item.href);
+      const sectionIds = [...NAV_LINKS.map((item) => item.href.slice(1)), 'contact'];
+      let current = sectionIds[0] || 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
         if (el && el.offsetTop <= scrollPos) {
           current = el.id;
         }

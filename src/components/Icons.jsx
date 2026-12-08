@@ -281,6 +281,46 @@ export function BrandToolIcon({ id }) {
           <path d="M12 3.5L21.5 20H2.5L12 3.5Z" fill="#161A17" />
         </svg>
       );
+    case 'laravel':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M3 7.2L7.5 4.8L12 7.2V13.8L16.5 11.4L21 13.8V18.4L16.5 20.8L12 18.4L7.5 20.8L3 18.4V7.2Z"
+            stroke="#FF2D20"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path d="M7.5 4.8V16M12 13.8V18.4M16.5 11.4V20.8M3 7.2L7.5 9.6L12 7.2" stroke="#FF2D20" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'tailwind':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 6C9.33 6 7.67 7.33 7 10c1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.39 10.85 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.15 14.47 6 12 6ZM7 12c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.85 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.15 9.47 12 7 12Z"
+            fill="#06B6D4"
+          />
+        </svg>
+      );
+    case 'gcp':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15.8 9.2A5 5 0 0 0 6.7 8.4a4 4 0 0 0 .3 7.8h8.5a3.5 3.5 0 0 0 .3-7Z" stroke="#4285F4" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M12 5a5 5 0 0 1 3.8 4.2" stroke="#EA4335" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M6.7 8.4A4 4 0 0 0 4 12.2" stroke="#FBBC05" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M7 16.2h8.5" stroke="#34A853" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case 'bootstrap':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="4" fill="#7952B3" />
+          <path
+            d="M9.2 7.8h3.4c1.4 0 2.3.7 2.3 1.8 0 .8-.5 1.4-1.2 1.6.9.2 1.5.9 1.5 1.9 0 1.3-1 2.1-2.6 2.1H9.2V7.8Zm1.8 3h1.4c.6 0 1-.3 1-.9 0-.5-.4-.8-1-.8H11v1.7Zm0 3.1h1.6c.7 0 1.1-.3 1.1-1 0-.6-.4-1-1.1-1H11v2Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
     default:
       return null;
   }
