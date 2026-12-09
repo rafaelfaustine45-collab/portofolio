@@ -382,7 +382,6 @@ export const PROJECTS = [
       'Aplikasi web full-stack berbasis React dan Next.js dengan database & autentikasi Supabase yang di-deploy di Vercel. Memudahkan pencatatan pemasukan dan pengeluaran harian, batas anggaran bulanan dengan pengingat otomatis 80% dan 100%, target tabungan, laporan grafik harian/mingguan/bulanan serta ekspor Excel & PDF siap cetak, lengkap dengan kontrol akses orang tua berbasis izin email dan privasi admin.',
     modalTech: 'React, Next.js, Supabase (Database & Auth), Vercel, Ekspor Excel & PDF',
     modalRole: 'Full-Stack Web Developer',
-    liveUrl: 'https://smartmoney-five.vercel.app/login?next=%2F',
     githubUrl: 'https://github.com/rafaelfaustine45-collab/smartmoney',
   },
   {
