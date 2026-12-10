@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import {
   CODING_SKILLS,
   SOFTWARE_TOOLS,
@@ -6,45 +5,15 @@ import {
 } from '../data/portfolioData';
 import { useReveal } from '../hooks/useReveal';
 import { BrandToolIcon } from './Icons';
+import RevealBlock from './RevealBlock';
 
 export default function Skills() {
-  const [headRef, headVisible] = useReveal();
-  const [leftRef, leftVisible] = useReveal();
-  const [rightRef, rightVisible] = useReveal();
-  const barsRef = useRef(null);
-  const [barsFilled, setBarsFilled] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    return (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !('IntersectionObserver' in window)
-    );
-  });
-
-  useEffect(() => {
-    const el = barsRef.current;
-    if (!el || barsFilled) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setBarsFilled(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [barsFilled]);
+  const [barsRef, barsFilled] = useReveal({ threshold: 0.1 });
 
   return (
     <section className="skills-section" id="skills">
       <div className="container">
-        <div
-          ref={headRef}
-          className={`skills-header reveal${headVisible ? ' is-visible' : ''}`}
-        >
+        <RevealBlock className="skills-header" variant="block">
           <div>
             <div className="section-eyebrow">03 / Stack &amp; Proficiency</div>
             <h2 className="section-heading">Technical Skills</h2>
@@ -53,18 +22,19 @@ export default function Skills() {
               digital
             </p>
           </div>
-        </div>
+        </RevealBlock>
 
         <div className="skills-grid">
-          {/* Software & Tools */}
-          <div
-            ref={leftRef}
-            className={`skill-panel reveal${leftVisible ? ' is-visible' : ''}`}
-          >
+          {/* Software & Tools Inventory */}
+          <RevealBlock className="skill-panel mc-panel" variant="left">
             <h3 className="skill-panel-title">Software &amp; Tools</h3>
             <div className="software-grid">
               {SOFTWARE_TOOLS.map((tool) => (
-                <div key={tool.name} className="software-item" title={tool.title}>
+                <div
+                  key={tool.name}
+                  className="software-item mc-slot"
+                  title={tool.title}
+                >
                   <div className="software-icon">
                     {tool.iconKey ? (
                       <BrandToolIcon id={tool.iconKey} />
@@ -85,15 +55,17 @@ export default function Skills() {
                 </span>
               ))}
             </div>
-          </div>
+          </RevealBlock>
 
-          {/* Coding Skills */}
+          {/* Coding Skills XP Bars */}
           <div
-            ref={rightRef}
-            className={`skill-panel reveal${rightVisible ? ' is-visible' : ''}`}
+            ref={barsRef}
+            className={`skill-panel mc-panel mc-reveal mc-reveal-right${
+              barsFilled ? ' is-visible' : ''
+            }`}
           >
             <h3 className="skill-panel-title">Coding Skills</h3>
-            <div className="coding-list" id="coding-list" ref={barsRef}>
+            <div className="coding-list" id="coding-list">
               {CODING_SKILLS.map((skill) => {
                 const fillClass =
                   skill.tone === 'signal'
@@ -107,7 +79,7 @@ export default function Skills() {
                       <span className="coding-label">{skill.label}</span>
                       <span className="coding-percent">{skill.percent}%</span>
                     </div>
-                    <div className="coding-bar">
+                    <div className="coding-bar mc-xp-bar">
                       <div
                         className={fillClass}
                         style={{ width: barsFilled ? `${skill.percent}%` : '0%' }}

@@ -1,6 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MUSIC_MOODS, WEATHER_CITIES } from '../data/portfolioData';
+import {
+  playMcSound,
+  startMinecraftBgm,
+  stopMinecraftBgm,
+  unlockAudio,
+} from '../utils/mcAudio';
 import { WeatherIcon } from './Icons';
+
+const SYNTH_TRACK = {
+  id: 'mc-calm-synth',
+  title: 'Sweden / Calm Piano (Built-in)',
+  artist: 'Minecraft Note Block · Web Audio',
+  artwork: '',
+  previewUrl: '',
+};
 
 function describeWeatherCode(code) {
   if (code === 0) return 'Cerah';
@@ -51,7 +65,13 @@ function formatSeconds(sec) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function LiveBar() {
+export default function LiveBar({
+  sfxEnabled = true,
+  onEnsureSoundOn,
+  onUnlock,
+  musicCtrlRef,
+  onPlayingChange,
+}) {
   /* ---- 1. LIVE CLOCK ---- */
   const [now, setNow] = useState(() => new Date());
 
@@ -119,168 +139,198 @@ export default function LiveBar() {
   const [duration, setDuration] = useState(30);
 
   const audioRef = useRef(null);
-  const synthCtxRef = useRef(null);
-  const synthIntervalRef = useRef(null);
   const autoPlayNextRef = useRef(false);
+  const manualPausedRef = useRef(false);
   const weatherReqRef = useRef(0);
   const musicReqRef = useRef(0);
+  const playFnRef = useRef(null);
+  const pauseFnRef = useRef(null);
+  const unlockPlayFnRef = useRef(null);
 
   const activeMood = MUSIC_MOODS[moodIdx];
 
-  const stopSynth = useCallback(() => {
-    if (synthIntervalRef.current) {
-      clearInterval(synthIntervalRef.current);
-      synthIntervalRef.current = null;
+  const fetchTracks = useCallback(async (queryText, autoStartAfterLoad = false) => {
+    const reqId = ++musicReqRef.current;
+    setIsPlaying(false);
+    setCurrentTime(0);
+    autoPlayNextRef.current = false;
+    stopMinecraftBgm();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
-    if (synthCtxRef.current) {
-      synthCtxRef.current.close().catch(() => {});
-      synthCtxRef.current = null;
+
+    if (queryText === '__mc_calm_synth__') {
+      setMusicOfflineMode(true);
+      setTracks([SYNTH_TRACK]);
+      setTrackIdx(0);
+      setMusicLoading(false);
+      if (autoStartAfterLoad) {
+        startMinecraftBgm();
+        setIsPlaying(true);
+      }
+      return;
+    }
+
+    autoPlayNextRef.current = autoStartAfterLoad;
+    setMusicLoading(true);
+    setMusicOfflineMode(false);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+    try {
+      const url =
+        `https://itunes.apple.com/search?term=${encodeURIComponent(queryText)}` +
+        `&media=music&entity=song&limit=8`;
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) throw new Error('Music API error');
+      const data = await res.json();
+      if (reqId !== musicReqRef.current) return;
+
+      const playable = (data?.results || [])
+        .filter((item) => item.previewUrl)
+        .map((item) => ({
+          id: item.trackId,
+          title: item.trackName,
+          artist: item.artistName,
+          artwork: item.artworkUrl100,
+          previewUrl: item.previewUrl,
+        }));
+
+      if (playable.length === 0) throw new Error('No playable tracks');
+      setTracks(playable);
+      setTrackIdx(0);
+    } catch {
+      if (reqId !== musicReqRef.current) return;
+      setMusicOfflineMode(true);
+      setTracks([SYNTH_TRACK]);
+      setTrackIdx(0);
+      if (autoStartAfterLoad) {
+        startMinecraftBgm();
+        setIsPlaying(true);
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      if (reqId === musicReqRef.current) {
+        setMusicLoading(false);
+      }
     }
   }, []);
-
-  const startSynth = useCallback(() => {
-    stopSynth();
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-
-    const ctx = new AudioCtx();
-    synthCtxRef.current = ctx;
-
-    const chords = [
-      [261.63, 329.63, 392.0, 493.88],
-      [220.0, 261.63, 329.63, 392.0],
-      [174.61, 220.0, 261.63, 329.63],
-      [196.0, 246.94, 293.66, 392.0],
-    ];
-    let step = 0;
-
-    const playChord = () => {
-      const notes = chords[step % chords.length];
-      step += 1;
-      notes.forEach((freq) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.028, ctx.currentTime + 0.35);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.3);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 2.4);
-      });
-    };
-
-    playChord();
-    synthIntervalRef.current = setInterval(playChord, 2500);
-  }, [stopSynth]);
-
-  const fetchTracks = useCallback(
-    async (queryText) => {
-      const reqId = ++musicReqRef.current;
-      setMusicLoading(true);
-      setMusicOfflineMode(false);
-      setIsPlaying(false);
-      setCurrentTime(0);
-      autoPlayNextRef.current = false;
-      stopSynth();
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
-
-      try {
-        const url =
-          `https://itunes.apple.com/search?term=${encodeURIComponent(queryText)}` +
-          `&media=music&entity=song&limit=6`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Music API error');
-        const data = await res.json();
-        if (reqId !== musicReqRef.current) return;
-
-        const playable = (data?.results || [])
-          .filter((item) => item.previewUrl)
-          .map((item) => ({
-            id: item.trackId,
-            title: item.trackName,
-            artist: item.artistName,
-            artwork: item.artworkUrl100,
-            previewUrl: item.previewUrl,
-          }));
-
-        if (playable.length === 0) throw new Error('No playable tracks');
-        setTracks(playable);
-        setTrackIdx(0);
-      } catch {
-        if (reqId !== musicReqRef.current) return;
-        setMusicOfflineMode(true);
-        setTracks([
-          {
-            id: 'local-synth',
-            title: 'Karanganyar Night Focus (Ambient)',
-            artist: 'Web Audio Synth · Built-in',
-            artwork: '',
-            previewUrl: '',
-          },
-        ]);
-        setTrackIdx(0);
-      } finally {
-        if (reqId === musicReqRef.current) {
-          setMusicLoading(false);
-        }
-      }
-    },
-    [stopSynth]
-  );
 
   useEffect(() => {
     fetchTracks(activeMood.query);
   }, [activeMood.query, fetchTracks]);
 
   useEffect(() => {
-    return () => {
-      stopSynth();
+    onPlayingChange?.(isPlaying);
+  }, [isPlaying, onPlayingChange]);
+
+  useEffect(() => {
+    if (!musicCtrlRef) return;
+    musicCtrlRef.current = {
+      play: () => playFnRef.current?.(),
+      pause: () => pauseFnRef.current?.(false),
+      unlockPlay: () => unlockPlayFnRef.current?.(),
     };
-  }, [stopSynth]);
+  }, [musicCtrlRef]);
+
+  useEffect(() => {
+    if (!sfxEnabled) {
+      pauseFnRef.current?.(false);
+    }
+  }, [sfxEnabled]);
+
+  useEffect(() => {
+    return () => {
+      stopMinecraftBgm();
+    };
+  }, []);
 
   const currentTrack = tracks[trackIdx] || null;
 
-  function togglePlay() {
-    if (!currentTrack) return;
+  function fallbackToSynthPlay() {
+    musicReqRef.current += 1;
+    setShowSearch(false);
+    setMusicLoading(false);
+    setMusicOfflineMode(true);
+    setTracks([SYNTH_TRACK]);
+    setTrackIdx(0);
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    startMinecraftBgm();
+    setIsPlaying(true);
+    onUnlock?.('music', 'Music Disc: C418!', '💿');
+  }
+
+  function pauseMusic(isManual = false) {
+    if (isManual) manualPausedRef.current = true;
+    autoPlayNextRef.current = false;
+    stopMinecraftBgm();
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    setIsPlaying(false);
+  }
+
+  function startPlay() {
+    manualPausedRef.current = false;
+    onEnsureSoundOn?.();
+    unlockAudio();
+
+    if (musicLoading || !currentTrack) {
+      fallbackToSynthPlay();
+      return;
+    }
 
     if (musicOfflineMode || !currentTrack.previewUrl) {
-      if (isPlaying) {
-        stopSynth();
-        setIsPlaying(false);
-      } else {
-        startSynth();
-        setIsPlaying(true);
-      }
+      if (audioRef.current) audioRef.current.pause();
+      startMinecraftBgm();
+      setIsPlaying(true);
+      onUnlock?.('music', 'Music Disc: C418!', '💿');
       return;
     }
 
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio) {
+      fallbackToSynthPlay();
+      return;
+    }
 
+    stopMinecraftBgm();
+    audio
+      .play()
+      .then(() => {
+        setIsPlaying(true);
+        onUnlock?.('music', 'Music Disc: C418!', '💿');
+      })
+      .catch(() => {
+        fallbackToSynthPlay();
+      });
+  }
+
+  function unlockPlay() {
+    if (isPlaying || manualPausedRef.current) return;
+    startPlay();
+  }
+
+  function togglePlay() {
+    playMcSound('click', true);
     if (isPlaying) {
-      autoPlayNextRef.current = false;
-      audio.pause();
-      setIsPlaying(false);
+      pauseMusic(true);
     } else {
-      audio
-        .play()
-        .then(() => setIsPlaying(true))
-        .catch(() => {
-          setMusicOfflineMode(true);
-          startSynth();
-          setIsPlaying(true);
-        });
+      startPlay();
     }
   }
 
+  playFnRef.current = startPlay;
+  pauseFnRef.current = pauseMusic;
+  unlockPlayFnRef.current = unlockPlay;
+
   function changeTrack(delta) {
     if (tracks.length <= 1) return;
+    playMcSound('click', sfxEnabled);
     const nextIdx = (trackIdx + delta + tracks.length) % tracks.length;
     autoPlayNextRef.current = isPlaying;
     setTrackIdx(nextIdx);
@@ -386,10 +436,10 @@ export default function LiveBar() {
             </div>
           </div>
 
-          {/* 3. MUSIC PLAYER API */}
+          {/* 3. MUSIC PLAYER / MINECRAFT JUKEBOX */}
           <div className="live-panel live-music-panel">
             <div className="live-panel-top">
-              <span className="live-panel-label">03 · Coding Music</span>
+              <span className="live-panel-label">03 · Minecraft Jukebox</span>
               <div className="live-mood-row">
                 {MUSIC_MOODS.map((mood, idx) => (
                   <button
@@ -399,8 +449,13 @@ export default function LiveBar() {
                       moodIdx === idx && !showSearch ? ' active' : ''
                     }`}
                     onClick={() => {
+                      playMcSound('click', sfxEnabled);
                       setShowSearch(false);
-                      setMoodIdx(idx);
+                      if (idx === moodIdx) {
+                        fetchTracks(mood.query);
+                      } else {
+                        setMoodIdx(idx);
+                      }
                     }}
                   >
                     {mood.label}
@@ -411,7 +466,10 @@ export default function LiveBar() {
                   className={`live-mood-btn${showSearch ? ' active' : ''}`}
                   aria-label="Cari lagu"
                   title="Cari lagu via iTunes API"
-                  onClick={() => setShowSearch((prev) => !prev)}
+                  onClick={() => {
+                    playMcSound('click', sfxEnabled);
+                    setShowSearch((prev) => !prev);
+                  }}
                 >
                   Cari
                 </button>
@@ -438,11 +496,14 @@ export default function LiveBar() {
                   <img
                     src={currentTrack.artwork}
                     alt={currentTrack.title}
-                    className="live-album-art"
+                    className={`live-album-art${isPlaying ? ' is-playing' : ''}`}
                   />
                 ) : (
-                  <div className="live-album-placeholder" aria-hidden="true">
-                    ♫
+                  <div
+                    className={`live-album-placeholder${isPlaying ? ' is-playing' : ''}`}
+                    aria-hidden="true"
+                  >
+                    💿
                   </div>
                 )}
 
@@ -526,8 +587,8 @@ export default function LiveBar() {
               <span className="live-time-readout">
                 {musicOfflineMode
                   ? isPlaying
-                    ? 'Synth Live'
-                    : 'Ambient Ready'
+                    ? '♪ Note Block Live'
+                    : 'Calm Synth Ready'
                   : `${formatSeconds(currentTime)} / ${formatSeconds(duration)} · iTunes API`}
               </span>
             </div>
@@ -543,7 +604,7 @@ export default function LiveBar() {
                     e.currentTarget
                       .play()
                       .then(() => setIsPlaying(true))
-                      .catch(() => setIsPlaying(false));
+                      .catch(() => fallbackToSynthPlay());
                   }
                 }}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
@@ -556,13 +617,16 @@ export default function LiveBar() {
                     setTrackIdx((prev) => (prev + 1) % tracks.length);
                     setCurrentTime(0);
                   } else {
-                    setIsPlaying(false);
-                    setCurrentTime(0);
+                    fallbackToSynthPlay();
                   }
                 }}
                 onError={() => {
-                  setMusicOfflineMode(true);
-                  setIsPlaying(false);
+                  if (isPlaying || autoPlayNextRef.current) {
+                    fallbackToSynthPlay();
+                  } else {
+                    setMusicOfflineMode(true);
+                    setIsPlaying(false);
+                  }
                 }}
               />
             )}

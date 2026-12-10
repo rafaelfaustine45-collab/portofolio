@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { NAV_LINKS, PROFILE } from '../data/portfolioData';
+import { playMcSound } from '../utils/mcAudio';
 
-export default function Navbar({ lockedByModal }) {
+export default function Navbar({
+  lockedByModal,
+  sfxEnabled,
+  onToggleSfx,
+  bgmPlaying,
+  isNight,
+  onToggleNight,
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('home');
@@ -50,7 +58,12 @@ export default function Navbar({ lockedByModal }) {
     <>
       <header className={`site-header${scrolled ? ' scrolled' : ''}`} id="navbar">
         <div className="container nav-inner">
-          <a href="#home" className="brand" aria-label="Rafael.Dev Home">
+          <a
+            href="#home"
+            className="brand"
+            aria-label="Rafael.Dev Home"
+            onClick={() => playMcSound('click', sfxEnabled)}
+          >
             <span className="brand-name">{PROFILE.brandName}</span>
             <span className="brand-code">{PROFILE.brandCode}</span>
           </a>
@@ -67,7 +80,10 @@ export default function Navbar({ lockedByModal }) {
                   key={item.href}
                   href={item.href}
                   className={activeId === id ? 'active' : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={() => {
+                    playMcSound('click', sfxEnabled);
+                    setMenuOpen(false);
+                  }}
                 >
                   {item.label}
                 </a>
@@ -76,28 +92,78 @@ export default function Navbar({ lockedByModal }) {
             <a
               href="#contact"
               className="nav-cta"
-              onClick={() => setMenuOpen(false)}
+              onClick={() => {
+                playMcSound('click', sfxEnabled);
+                setMenuOpen(false);
+              }}
             >
               Get in touch ↗
             </a>
           </nav>
 
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            className={`nav-toggle${menuOpen ? ' open' : ''}`}
-            id="nav-toggle"
-            aria-label="Toggle navigation"
-            aria-expanded={menuOpen}
-            aria-controls="nav-links"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            <span className="nav-toggle-lines">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
-          </button>
+          <div className="nav-actions">
+            <button
+              type="button"
+              className={`nav-hud-btn nav-hud-sfx${
+                sfxEnabled ? (bgmPlaying ? ' active is-playing' : ' active') : ''
+              }`}
+              onClick={onToggleSfx}
+              aria-label={
+                sfxEnabled
+                  ? 'Matikan suara SFX dan musik Minecraft'
+                  : 'Nyalakan suara SFX dan musik Minecraft'
+              }
+              aria-pressed={sfxEnabled}
+              title={
+                sfxEnabled
+                  ? bgmPlaying
+                    ? 'SFX & Musik Minecraft: Aktif (Klik untuk mute)'
+                    : 'SFX & Musik: Siap (Klik halaman atau putar musik · Klik tombol ini untuk mute)'
+                  : 'SFX & Musik: Nonaktif (Klik untuk menyalakan)'
+              }
+            >
+              <span aria-hidden="true">
+                {!sfxEnabled ? '🔇' : bgmPlaying ? '♫' : '🔊'}
+              </span>
+              <span className="nav-hud-label">
+                {sfxEnabled ? 'SFX' : 'MUTE'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-hud-btn${isNight ? ' night' : ''}`}
+              onClick={() => {
+                playMcSound('click', sfxEnabled);
+                onToggleNight();
+              }}
+              aria-label={isNight ? 'Ubah ke suasana siang' : 'Ubah ke suasana malam'}
+              title={isNight ? 'Mode Malam' : 'Mode Siang'}
+            >
+              <span aria-hidden="true">{isNight ? '🌙' : '☀'}</span>
+              <span className="nav-hud-label">{isNight ? 'MALAM' : 'SIANG'}</span>
+            </button>
+
+            <button
+              ref={toggleBtnRef}
+              type="button"
+              className={`nav-toggle${menuOpen ? ' open' : ''}`}
+              id="nav-toggle"
+              aria-label="Toggle navigation"
+              aria-expanded={menuOpen}
+              aria-controls="nav-links"
+              onClick={() => {
+                playMcSound('click', sfxEnabled);
+                setMenuOpen((prev) => !prev);
+              }}
+            >
+              <span className="nav-toggle-lines">
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+            </button>
+          </div>
         </div>
       </header>
       <div

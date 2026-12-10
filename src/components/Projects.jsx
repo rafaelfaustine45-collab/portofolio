@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { PROJECT_FILTERS, PROJECTS } from '../data/portfolioData';
-import { useReveal } from '../hooks/useReveal';
+import { playMcSound } from '../utils/mcAudio';
+import RevealBlock from './RevealBlock';
 
-export default function Projects({ onModalChange }) {
+export default function Projects({ onModalChange, sfxEnabled = true, onUnlock }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
-  const [headRef, headVisible] = useReveal();
-  const [gridRef, gridVisible] = useReveal();
 
   const closeBtnRef = useRef(null);
   const lastTriggerRef = useRef(null);
@@ -20,9 +19,12 @@ export default function Projects({ onModalChange }) {
     lastTriggerRef.current = triggerEl;
     setSelectedProject(project);
     onModalChange?.(true);
+    playMcSound('click', sfxEnabled);
+    onUnlock?.('projects', 'Portfolio Explorer!', '📦');
   }
 
   function closeModal() {
+    playMcSound('click', sfxEnabled);
     setSelectedProject(null);
     onModalChange?.(false);
     if (lastTriggerRef.current) {
@@ -52,10 +54,7 @@ export default function Projects({ onModalChange }) {
     <>
       <section className="projects-section" id="projects">
         <div className="container">
-          <div
-            ref={headRef}
-            className={`projects-header reveal${headVisible ? ' is-visible' : ''}`}
-          >
+          <RevealBlock className="projects-header" variant="block">
             <div>
               <div className="section-eyebrow">04 / Selected Work</div>
               <h2 className="section-heading">Featured Projects</h2>
@@ -77,30 +76,39 @@ export default function Projects({ onModalChange }) {
                   className={`project-filter-btn${
                     activeFilter === filter.key ? ' active' : ''
                   }`}
-                  onClick={() => setActiveFilter(filter.key)}
+                  onClick={() => {
+                    playMcSound('click', sfxEnabled);
+                    setActiveFilter(filter.key);
+                  }}
                 >
                   {filter.label}
                 </button>
               ))}
             </div>
-          </div>
+          </RevealBlock>
 
-          <div
-            ref={gridRef}
-            className={`projects-grid reveal${gridVisible ? ' is-visible' : ''}`}
-          >
+          <div className="projects-grid">
             {visibleProjects.map((project, idx) => {
               const isFeatured =
                 visibleProjects.length % 2 === 1 && idx === 0;
               return (
-                <article
-                  key={project.id}
-                  className={`project-card${isFeatured ? ' featured' : ''}`}
+                <RevealBlock
+                  key={`${activeFilter}-${project.id}`}
+                  as="article"
+                  variant="block"
+                  delay={(idx % 2) * 70}
+                  className={`project-card mc-panel${
+                    isFeatured ? ' featured' : ''
+                  }`}
                 >
                   <div className="project-chrome">
                     <span className="project-index">{project.index}</span>
-                    <span className="project-badge-tag">
-                      <span className="badge-dot" aria-hidden="true"></span>
+                    <span
+                      className={`project-badge-tag${
+                        idx === 0 ? ' mc-enchanted' : ''
+                      }`}
+                    >
+                      <span className="mc-pixel-dot" aria-hidden="true"></span>
                       <span>{project.badge}</span>
                     </span>
                   </div>
@@ -165,7 +173,7 @@ export default function Projects({ onModalChange }) {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-project-live"
+                          className="btn-project-live mc-btn"
                         >
                           <span>Kunjungi Web</span>{' '}
                           <span aria-hidden="true">↗</span>
@@ -173,7 +181,7 @@ export default function Projects({ onModalChange }) {
                       )}
                       <button
                         type="button"
-                        className="btn-project-preview"
+                        className="btn-project-preview mc-btn mc-btn-emerald"
                         onClick={(e) => openModal(project, e.currentTarget)}
                       >
                         <span>Pratinjau Layar</span>{' '}
@@ -183,13 +191,13 @@ export default function Projects({ onModalChange }) {
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-project-code"
+                        className="btn-project-code mc-btn"
                       >
                         <span>GitHub</span>
                       </a>
                     </div>
                   </div>
-                </article>
+                </RevealBlock>
               );
             })}
           </div>
@@ -207,7 +215,7 @@ export default function Projects({ onModalChange }) {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="project-modal-box">
+          <div className="project-modal-box mc-panel">
             <button
               ref={closeBtnRef}
               type="button"
@@ -267,7 +275,7 @@ export default function Projects({ onModalChange }) {
                     href={selectedProject.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-project-live"
+                    className="btn-project-live mc-btn"
                   >
                     <span>Kunjungi Web</span> <span aria-hidden="true">↗</span>
                   </a>
@@ -276,7 +284,7 @@ export default function Projects({ onModalChange }) {
                   href={selectedProject.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-project-code"
+                  className="btn-project-code mc-btn"
                 >
                   <span>Lihat Repositori di GitHub</span>{' '}
                   <span aria-hidden="true">↗</span>

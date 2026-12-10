@@ -648,6 +648,8 @@ export const WEATHER_CITIES = [
 ];
 
 export const MUSIC_MOODS = [
+  { id: 'minecraft', label: 'Minecraft', query: 'c418 minecraft' },
+  { id: 'mc-calm', label: 'Calm BGM', query: '__mc_calm_synth__' },
   { id: 'lofi', label: 'Lofi Coding', query: 'lofi hip hop instrumental study' },
   { id: 'indie', label: 'Chill Indie', query: 'indie acoustic chill' },
   { id: 'piano', label: 'Piano Focus', query: 'calm solo piano' },

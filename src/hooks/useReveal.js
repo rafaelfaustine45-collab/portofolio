@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function useReveal(threshold = 0.1) {
+export function useReveal(options = {}) {
+  const { threshold = 0.06, rootMargin = '0px 0px -36px 0px' } = options;
   const ref = useRef(null);
   const [visible, setVisible] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -12,21 +13,28 @@ export function useReveal(threshold = 0.1) {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || visible) return;
+    if (!el) return;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      setVisible(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        const entry = entries[0];
+        if (!entry) return;
+        setVisible(entry.isIntersecting);
       },
-      { threshold, rootMargin: '0px 0px -30px 0px' }
+      { threshold, rootMargin }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold, visible]);
+  }, [threshold, rootMargin]);
 
   return [ref, visible];
 }

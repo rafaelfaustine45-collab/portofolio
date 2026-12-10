@@ -1,36 +1,32 @@
 import { EDUCATION, LEARNING_JOURNEY, SOFT_SKILLS } from '../data/portfolioData';
-import { useReveal } from '../hooks/useReveal';
+import RevealBlock from './RevealBlock';
 
 export default function Resume() {
-  const [headRef, headVisible] = useReveal();
-  const [eduRef, eduVisible] = useReveal();
-  const [journeyRef, journeyVisible] = useReveal();
-
   return (
     <section className="resume-section" id="resume">
       <div className="container">
-        <div
-          ref={headRef}
-          className={`resume-top reveal${headVisible ? ' is-visible' : ''}`}
-        >
+        <RevealBlock className="resume-top" variant="block">
           <div className="section-eyebrow">02 / Resume &amp; Chronology</div>
           <h2 className="section-heading">
             Education &amp; <span className="italic-accent">Learning Journey</span>
           </h2>
-        </div>
+        </RevealBlock>
 
         <div className="resume-grid">
           {/* Education */}
-          <div
-            ref={eduRef}
-            className={`reveal${eduVisible ? ' is-visible' : ''}`}
-          >
-            <h3 className="column-title">
+          <div>
+            <RevealBlock as="h3" className="column-title" variant="left">
               Education <span>5 Jenjang</span>
-            </h3>
+            </RevealBlock>
             <div className="timeline">
-              {EDUCATION.map((item) => (
-                <article key={item.index} className="timeline-item">
+              {EDUCATION.map((item, idx) => (
+                <RevealBlock
+                  key={item.index}
+                  as="article"
+                  className="timeline-item mc-panel"
+                  variant="block"
+                  delay={idx * 45}
+                >
                   <div className="timeline-idx">{item.index}</div>
                   <div>
                     <div className="timeline-year">{item.year}</div>
@@ -38,33 +34,40 @@ export default function Resume() {
                     <div className="timeline-subtitle">{item.subtitle}</div>
                     <p className="timeline-desc">{item.description}</p>
                   </div>
-                </article>
+                </RevealBlock>
               ))}
             </div>
           </div>
 
           {/* Learning Journey & Soft Skills */}
-          <div
-            ref={journeyRef}
-            className={`reveal${journeyVisible ? ' is-visible' : ''}`}
-          >
-            <h3 className="column-title">
+          <div>
+            <RevealBlock as="h3" className="column-title" variant="right">
               Learning Journey <span>2024 — 2026</span>
-            </h3>
+            </RevealBlock>
             <div className="timeline">
-              {LEARNING_JOURNEY.map((item) => (
-                <article key={item.index} className="timeline-item">
+              {LEARNING_JOURNEY.map((item, idx) => (
+                <RevealBlock
+                  key={item.index}
+                  as="article"
+                  className="timeline-item mc-panel"
+                  variant="block"
+                  delay={idx * 55}
+                >
                   <div className="timeline-idx">{item.index}</div>
                   <div>
                     <div className="timeline-year">{item.year}</div>
                     <h4 className="timeline-title">{item.title}</h4>
                     <p className="timeline-desc">{item.description}</p>
                   </div>
-                </article>
+                </RevealBlock>
               ))}
             </div>
 
-            <div className="soft-skills-block">
+            <RevealBlock
+              className="soft-skills-block mc-panel"
+              variant="block"
+              delay={90}
+            >
               <h3 className="soft-skills-title">Soft Skills</h3>
               <div className="skill-tags">
                 {SOFT_SKILLS.map((tag) => (
@@ -73,7 +76,7 @@ export default function Resume() {
                   </span>
                 ))}
               </div>
-            </div>
+            </RevealBlock>
           </div>
         </div>
       </div>

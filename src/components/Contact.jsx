@@ -5,13 +5,11 @@ import {
   QUOTES,
   SOCIAL_LINKS,
 } from '../data/portfolioData';
-import { useReveal } from '../hooks/useReveal';
+import { playMcSound } from '../utils/mcAudio';
 import { MailIcon, PinIcon, SocialIcon } from './Icons';
+import RevealBlock from './RevealBlock';
 
-export default function Contact() {
-  const [leftRef, leftVisible] = useReveal();
-  const [rightRef, rightVisible] = useReveal();
-
+export default function Contact({ sfxEnabled = true, onUnlock }) {
   const [quoteIdx, setQuoteIdx] = useState(0);
   const [fading, setFading] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState(QUOTES[0].avatar);
@@ -32,6 +30,8 @@ export default function Contact() {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
+      playMcSound('pop', sfxEnabled);
+      onUnlock?.('email', 'Direct Connection!', '✉');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -41,6 +41,8 @@ export default function Contact() {
 
   function handleNextQuote() {
     if (fading) return;
+    playMcSound('click', sfxEnabled);
+    onUnlock?.('quotes', 'Book & Quill!', '📖');
     setFading(true);
     timerRef.current = setTimeout(() => {
       const nextIdx = (quoteIdx + 1) % QUOTES.length;
@@ -61,7 +63,7 @@ export default function Contact() {
     const fallback =
       'https://ui-avatars.com/api/?name=' +
       encodeURIComponent(currentQuote.author || 'Author') +
-      '&background=1B4D3E&color=F5F2EB';
+      '&background=3C8527&color=F5F7F2';
     if (avatarSrc !== fallback) {
       setAvatarSrc(fallback);
     }
@@ -72,10 +74,7 @@ export default function Contact() {
       <div className="container">
         <div className="contact-grid">
           {/* Left Contact Info */}
-          <div
-            ref={leftRef}
-            className={`contact-left reveal${leftVisible ? ' is-visible' : ''}`}
-          >
+          <RevealBlock className="contact-left" variant="left">
             <div className="section-eyebrow">
               06 / Contact &amp; Collaboration
             </div>
@@ -92,7 +91,7 @@ export default function Contact() {
               terbuka untuk koneksi yang positif.
             </p>
 
-            <div className="contact-details">
+            <div className="contact-details mc-panel">
               <div className="contact-detail-item">
                 <div className="contact-detail-icon" aria-hidden="true">
                   <MailIcon />
@@ -131,7 +130,7 @@ export default function Contact() {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="social-circle"
+                  className="social-circle mc-btn"
                   aria-label={item.label}
                   title={item.label}
                 >
@@ -139,19 +138,18 @@ export default function Contact() {
                 </a>
               ))}
             </div>
-          </div>
+          </RevealBlock>
 
           {/* Right Quotes Card */}
-          <div
-            ref={rightRef}
-            className={`contact-quote-card reveal${
-              rightVisible ? ' is-visible' : ''
-            }`}
+          <RevealBlock
+            className="contact-quote-card mc-panel"
+            variant="right"
+            delay={80}
           >
             <div>
               <div className="quote-header-row">
                 <div className="quote-badge-top">
-                  <span className="live-dot" aria-hidden="true"></span>
+                  <span className="mc-pixel-dot" aria-hidden="true"></span>
                   <span>Developer&apos;s Thoughts</span>
                 </div>
                 <span className="quote-counter" id="quote-counter">
@@ -193,7 +191,7 @@ export default function Contact() {
 
               <button
                 type="button"
-                className="btn-shuffle-quote"
+                className="btn-shuffle-quote mc-btn mc-btn-emerald"
                 id="btn-next-quote"
                 aria-label="Ganti Quotes"
                 onClick={handleNextQuote}
@@ -201,7 +199,7 @@ export default function Contact() {
                 <span>Ganti Quotes</span> <span aria-hidden="true">↻</span>
               </button>
             </div>
-          </div>
+          </RevealBlock>
         </div>
       </div>
     </section>

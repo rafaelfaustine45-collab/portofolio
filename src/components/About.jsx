@@ -1,18 +1,12 @@
 import { DOSSIER_ROWS, PROFILE } from '../data/portfolioData';
-import { useReveal } from '../hooks/useReveal';
+import RevealBlock from './RevealBlock';
 
 export default function About() {
-  const [leftRef, leftVisible] = useReveal();
-  const [rightRef, rightVisible] = useReveal();
-
   return (
     <section className="about-section" id="about">
       <div className="container">
         <div className="about-grid">
-          <div
-            ref={leftRef}
-            className={`reveal${leftVisible ? ' is-visible' : ''}`}
-          >
+          <RevealBlock variant="left">
             <div className="section-eyebrow">01 / About Me</div>
             <h2 className="about-hello">
               Hello, I&apos;m{' '}
@@ -29,15 +23,17 @@ export default function About() {
               melainkan seni memecahkan masalah nyata dan merancang sesuatu yang
               benar-benar berguna bagi pengguna.
             </p>
-            <a href="#contact" className="about-link">
+            <a href="#contact" className="about-link mc-btn">
               <span>{PROFILE.domainLabel}</span>
               <span aria-hidden="true">↗</span>
             </a>
-          </div>
+          </RevealBlock>
 
-          <aside
-            ref={rightRef}
-            className={`dossier-card reveal${rightVisible ? ' is-visible' : ''}`}
+          <RevealBlock
+            as="aside"
+            variant="right"
+            delay={90}
+            className="dossier-card mc-panel"
             aria-label="Profile Info"
           >
             <div className="dossier-head">
@@ -50,7 +46,7 @@ export default function About() {
                 <span className="dossier-val">{row.value}</span>
               </div>
             ))}
-          </aside>
+          </RevealBlock>
         </div>
       </div>
     </section>
